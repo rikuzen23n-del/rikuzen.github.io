@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <!-- 文字コードおよびレスポンシブ表示用のviewport設定 -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>いいところ診断 | ポートフォリオ</title>
+
+  <!-- Tailwind CSS読み込み -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Webフォント（Inter / Noto Sans JP） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- CSS変数とカスタムスタイル（Tailwind CSSと併用） -->
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --accent-primary: #4f46e5;
+      --accent-secondary: #0ea5e9;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #e2e8f0;
+      --card-radius: 1rem;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .portfolio-banner {
+      background: linear-gradient(135deg, #1e1b4b 0%, #3730a3 55%, #0284c7 100%);
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--card-radius);
+      box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    .choice-option:has(input:checked) {
+      border-color: var(--accent-primary);
+      background-color: #eef2ff;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       セマンティックHTML <header>
+       ポートフォリオ作品としての導入と概要を簡潔に紹介
+  ====================================================================== -->
+  <header class="portfolio-banner text-white">
+    <div class="max-w-5xl mx-auto px-4 py-8 sm:py-10">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-indigo-100 mb-4">
+        <span class="px-3 py-1 rounded-full bg-white/15 border border-white/20">
+          Portfolio Work
+        </span>
+        <span>HTML5 / CSS・Tailwind CSS / JavaScript</span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+        いいところ診断 Webアプリケーション
+      </h1>
+      <p class="mt-3 text-sm sm:text-base text-indigo-100 leading-relaxed max-w-3xl">
+        セマンティックなHTMLタグによる構造化、CSS・Tailwind CSSによるデザイン、JavaScriptの計算・論理・ループ・関数・オブジェクト設計、いいところ診断機能、X投稿連携をまとめたポートフォリオ作品です。
+      </p>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       セマンティックHTML <main>
+       左側に診断フォーム、右側に診断結果カードとX投稿連携を配置
+  ====================================================================== -->
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 sm:py-10">
+    <section aria-labelledby="diagnosis-heading" class="space-y-6">
+      <div>
+        <h2 id="diagnosis-heading" class="text-xl sm:text-2xl font-bold text-slate-900">
+          あなたの「いいところ」を診断しよう
+        </h2>
+        <p class="text-sm text-slate-600 mt-1">
+          お名前と設問に回答すると、あなたの魅力を表す称号・長所リスト・スコア・一言アドバイスを算出します。
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- -----------------------------------------------------------------
+             いいところ診断フォーム（ラジオ＋チェックボックス）
+        ------------------------------------------------------------------ -->
+        <form id="diagnosis-form" novalidate class="lg:col-span-6 surface-card p-5 sm:p-6 space-y-5">
+          <!-- 論理演算子による未入力チェック対象の名前欄 -->
+          <div>
+            <label for="user-name" class="block text-sm font-bold text-slate-800 mb-1.5">
+              お名前（ニックネーム） <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="user-name"
+              name="userName"
+              placeholder="例：はなこ"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >
+          </div>
+
+          <!-- 設問1（ラジオボタン）：トラブルや課題に出会ったときの動き方 -->
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-bold text-slate-800 mb-1">
+              Q1. 新しい課題やテーマに出会ったときはどう動く？ <span class="text-rose-600">*</span>
+            </legend>
+            <div id="q1-options" class="space-y-2">
+              <!-- JavaScriptの配列とループでラジオ選択肢を生成 -->
+            </div>
+          </fieldset>
+
+          <!-- 設問2（ラジオボタン）：人から頼られたり感謝されたりしやすい場面 -->
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-bold text-slate-800 mb-1">
+              Q2. 周囲から「助かった！」「ありがとう」と言われやすい場面は？ <span class="text-rose-600">*</span>
+            </legend>
+            <div id="q2-options" class="space-y-2">
+              <!-- JavaScriptの配列とループでラジオ選択肢を生成 -->
+            </div>
+          </fieldset>
+
+          <!-- 設問3（チェックボックス・複数選択可）：当てはまる日常の習慣・気配り -->
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-bold text-slate-800 mb-1">
+              Q3. 自分に当てはまるものを選択してください（複数選択可）
+            </legend>
+            <div id="q3-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- JavaScriptの配列とループでチェックボックスを生成 -->
+            </div>
+          </fieldset>
+
+          <!-- バリデーションエラー・案内メッセージ表示領域 -->
+          <div
+            id="validation-message"
+            role="alert"
+            aria-live="polite"
+            class="hidden rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs sm:text-sm font-medium text-rose-700"
+          ></div>
+
+          <!-- 実行・サンプル入力ボタン -->
+          <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+            <button
+              type="submit"
+              class="flex-grow py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+            >
+              いいところを診断する
+            </button>
+            <button
+              type="button"
+              id="fill-sample-btn"
+              class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+            >
+              入力例を入れる
+            </button>
+          </div>
+        </form>
+
+        <!-- -----------------------------------------------------------------
+             診断結果表示カード ＆ X投稿連携
+        ------------------------------------------------------------------ -->
+        <div class="lg:col-span-6 space-y-5">
+          <div id="result-container" aria-live="polite">
+            <!-- 初期案内状態 -->
+            <div id="result-placeholder" class="surface-card p-6 text-center space-y-2">
+              <p class="text-sm font-bold text-slate-800">診断結果がここに表示されます</p>
+              <p class="text-xs sm:text-sm text-slate-500 leading-relaxed">
+                左のフォームにお名前と回答を入力して「いいところを診断する」を押してください。
+              </p>
+            </div>
+          </div>
+
+          <!-- ツイート機能（投稿文整形・コピー・X投稿画面オープン） -->
+          <section id="share-section" aria-labelledby="share-heading" class="surface-card p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 id="share-heading" class="text-sm sm:text-base font-bold text-slate-900">
+                X（旧Twitter）で診断結果をシェア
+              </h3>
+              <span id="tweet-length-label" class="text-xs font-medium text-slate-500">0文字</span>
+            </div>
+
+            <textarea
+              id="tweet-text"
+              rows="4"
+              aria-label="X投稿用テキスト"
+              class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-sky-500"
+            ></textarea>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                id="tweet-post-link"
+                href="https://twitter.com/intent/tweet"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                <span>Xでポストする</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <button
+                type="button"
+                id="copy-tweet-btn"
+                class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm transition cursor-pointer"
+              >
+                テキストをコピー
+              </button>
+
+              <span id="copy-feedback" role="status" aria-live="polite" class="text-xs font-semibold text-emerald-600"></span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =====================================================================
+       セマンティックHTML <footer>
+  ====================================================================== -->
+  <footer class="border-t border-slate-200 bg-white py-5 px-4 text-center text-xs text-slate-500">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p>いいところ診断 ポートフォリオ</p>
+      <p>HTML / CSS &amp; Tailwind CSS / JavaScript</p>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       JavaScript アプリケーションコード
+       配列・オブジェクト・ループ・論理演算子・数値計算・関数分割で実装
+  ====================================================================== -->
+  <script>
+    // -------------------------------------------------------------------
+    // オブジェクトと配列による設問・診断マスターデータ定義
+    // -------------------------------------------------------------------
+    const Q1_CHOICES = [
+      {
+        value: 'plan',
+        label: '手順や全体像を整理してから、落ち着いて進める',
+        traitKey: 'planning',
+        points: 18
+      },
+      {
+        value: 'try',
+        label: 'まずはやってみて、動きを見ながら工夫を加える',
+        traitKey: 'action',
+        points: 20
+      },
+      {
+        value: 'listen',
+        label: '周りの意見や目的を確認し、納得感を大切に進める',
+        traitKey: 'empathy',
+        points: 19
+      }
+    ];
+
+    const Q2_CHOICES = [
+      {
+        value: 'organize',
+        label: '複雑な情報を分かりやすく整理してくれたとき',
+        traitKey: 'planning',
+        points: 20
+      },
+      {
+        value: 'initiative',
+        label: '思い立ったらすぐ行動して突破口を開いたとき',
+        traitKey: 'action',
+        points: 19
+      },
+      {
+        value: 'care',
+        label: '相手の気持ちに寄り添って声をかけてくれたとき',
+        traitKey: 'empathy',
+        points: 20
+      }
+    ];
+
+    // チェックボックス用コレクション（配列にオブジェクトを格納）
+    const Q3_HABITS = [
+      {
+        id: 'habit-memo',
+        label: '気づいたことをメモに残す',
+        strength: '小さな気づきを逃さず記録し、次に活かせる記録力',
+        traitKey: 'planning',
+        bonus: 6
+      },
+      {
+        id: 'habit-curious',
+        label: '「なぜ？」と疑問を持って調べる',
+        strength: '仕組みや理由を深く理解しようとする探求心',
+        traitKey: 'action',
+        bonus: 7
+      },
+      {
+        id: 'habit-kind',
+        label: '相手の言葉や表情をよく見る',
+        strength: '相手の変化や気持ちを察する細やかな気配り',
+        traitKey: 'empathy',
+        bonus: 7
+      },
+      {
+        id: 'habit-steady',
+        label: '少しずつでも毎日続ける',
+        strength: '波があっても歩みを止めない着実な継続力',
+        traitKey: 'planning',
+        bonus: 6
+      },
+      {
+        id: 'habit-cheer',
+        label: '仲間の挑戦や成果を素直に喜ぶ',
+        strength: '周囲のモチベーションを明るく引き上げる応援力',
+        traitKey: 'empathy',
+        bonus: 6
+      },
+      {
+        id: 'habit-idea',
+        label: '「もっと面白くできそう」と工夫する',
+        strength: '現状をより良く変えようとする前向きな工夫力',
+        traitKey: 'action',
+        bonus: 7
+      }
+    ];
+
+    // 特性ごとの称号・基本長所・一言アドバイス・相性基準（オブジェクト）
+    const TRAIT_PROFILES = {
+      planning: {
+        title: '安心感と整理力で道を照らす「段取りマイスター」',
+        baseStrengths: [
+          'ばらばらな情報や課題を筋道立てて整理できる構成力',
+          '周囲に安心感を与える落ち着いた判断力'
+        ],
+        advice: '完璧に整える前に、6割の段階で一度形にしてみると、あなたの整理力がさらに早く成果につながります。',
+        compatibilityBase: 86
+      },
+      action: {
+        title: '軽やかな一歩で未来を動かす「ひらめき開拓者」',
+        baseStrengths: [
+          '迷いすぎず一歩を踏み出せる行動力とフットワーク',
+          '新しいアイデアを形にして楽しむ柔軟な発想力'
+        ],
+        advice: '勢いよく進んだあとに、振り返りの時間を少しだけ取ると、次の挑戦の精度がぐっと高まります。',
+        compatibilityBase: 88
+      },
+      empathy: {
+        title: 'あたたかな眼差しで心をつなぐ「共感クリエイター」',
+        baseStrengths: [
+          '相手の立場や気持ちを自然に受け止める共感力',
+          '場の空気を和らげ、人が集まりやすくなる優しさ'
+        ],
+        advice: '相手を気遣うのと同じくらい、自分の頑張りや気持ちも大切に言葉にしてみてください。',
+        compatibilityBase: 89
+      }
+    };
+
+    // -------------------------------------------------------------------
+    // DOM要素の取得
+    // -------------------------------------------------------------------
+    const dom = {
+      form: document.getElementById('diagnosis-form'),
+      userName: document.getElementById('user-name'),
+      q1Container: document.getElementById('q1-options'),
+      q2Container: document.getElementById('q2-options'),
+      q3Container: document.getElementById('q3-options'),
+      validationMessage: document.getElementById('validation-message'),
+      fillSampleBtn: document.getElementById('fill-sample-btn'),
+      resultContainer: document.getElementById('result-container'),
+      tweetText: document.getElementById('tweet-text'),
+      tweetLengthLabel: document.getElementById('tweet-length-label'),
+      tweetPostLink: document.getElementById('tweet-post-link'),
+      copyTweetBtn: document.getElementById('copy-tweet-btn'),
+      copyFeedback: document.getElementById('copy-feedback')
+    };
+
+    // -------------------------------------------------------------------
+    // 設問選択肢の動的生成関数（ループ処理）
+    // -------------------------------------------------------------------
+
+    /**
+     * ラジオボタン選択肢を配列から生成して指定コンテナへ追加する関数
+     * @param {HTMLElement} container 追加先要素
+     * @param {string} nameAttr ラジオグループのname属性
+     * @param {Array<Object>} choices 選択肢オブジェクトの配列
+     */
+    function renderRadioChoices(container, nameAttr, choices) {
+      container.innerHTML = '';
+      // forEach による配列ループ
+      choices.forEach((choice, index) => {
+        const optionId = `${nameAttr}-${index}`;
+        const labelEl = document.createElement('label');
+        labelEl.htmlFor = optionId;
+        labelEl.className = 'choice-option flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm text-slate-700 cursor-pointer transition hover:bg-slate-50';
+
+        const inputEl = document.createElement('input');
+        inputEl.type = 'radio';
+        inputEl.id = optionId;
+        inputEl.name = nameAttr;
+        inputEl.value = choice.value;
+        inputEl.className = 'mt-0.5 accent-indigo-600 flex-shrink-0';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = choice.label;
+
+        labelEl.appendChild(inputEl);
+        labelEl.appendChild(textSpan);
+        container.appendChild(labelEl);
+      });
+    }
+
+    /**
+     * チェックボックス選択肢を配列から生成して指定コンテナへ追加する関数
+     * @param {HTMLElement} container 追加先要素
+     * @param {Array<Object>} habits 習慣オブジェクトの配列
+     */
+    function renderCheckboxChoices(container, habits) {
+      container.innerHTML = '';
+      habits.forEach(habit => {
+        const labelEl = document.createElement('label');
+        labelEl.htmlFor = habit.id;
+        labelEl.className = 'choice-option flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-700 cursor-pointer transition hover:bg-slate-50';
+
+        const inputEl = document.createElement('input');
+        inputEl.type = 'checkbox';
+        inputEl.id = habit.id;
+        inputEl.name = 'habits';
+        inputEl.value = habit.id;
+        inputEl.className = 'mt-0.5 accent-indigo-600 flex-shrink-0';
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = habit.label;
+
+        labelEl.appendChild(inputEl);
+        labelEl.appendChild(textSpan);
+        container.appendChild(labelEl);
+      });
+    }
+
+    // -------------------------------------------------------------------
+    // 入力取得と論理演算子を用いたバリデーション関数
+    // -------------------------------------------------------------------
+
+    /**
+     * フォームから入力値を取得する関数
+     * @returns {Object} 入力値オブジェクト
+     */
+    function collectFormInputs() {
+      const name = dom.userName.value.trim();
+      const q1Checked = dom.form.querySelector('input[name="q1"]:checked');
+      const q2Checked = dom.form.querySelector('input[name="q2"]:checked');
+      const checkedHabitInputs = Array.from(dom.form.querySelectorAll('input[name="habits"]:checked'));
+
+      // map() を使って選択されたチェックボックスIDから習慣オブジェクト配列へ変換
+      const selectedHabits = checkedHabitInputs
+        .map(input => Q3_HABITS.find(item => item.id === input.value))
+        .filter(Boolean);
+
+      return {
+        name,
+        q1Value: q1Checked ? q1Checked.value : '',
+        q2Value: q2Checked ? q2Checked.value : '',
+        selectedHabits
+      };
+    }
+
+    /**
+     * 入力内容の妥当性を論理演算子（! / || / &&）で判定する関数
+     * @param {Object} inputs 入力値オブジェクト
+     * @returns {{ valid: boolean, message: string }} 検証結果
+     */
+    function validateDiagnosisInputs(inputs) {
+      // 論理OR（||）と否定（!）による未入力チェック
+      if (!inputs.name || inputs.name.length === 0) {
+        return {
+          valid: false,
+          message: 'お名前（ニックネーム）を入力してください。'
+        };
+      }
+
+      if (!inputs.q1Value || !inputs.q2Value) {
+        return {
+          valid: false,
+          message: 'Q1とQ2の設問にそれぞれ1つずつ回答を選択してください。'
+        };
+      }
+
+      // 選択した習慣が1つもない場合の案内
+      if (inputs.selectedHabits.length === 0) {
+        return {
+          valid: false,
+          message: 'Q3の「自分に当てはまるもの」を少なくとも1つ選択してください。'
+        };
+      }
+
+      return { valid: true, message: '' };
+    }
+
+    /**
+     * バリデーションメッセージの表示・非表示を制御する関数
+     * @param {string} message エラーメッセージ（空文字なら非表示）
+     */
+    function setValidationMessage(message) {
+      if (!message) {
+        dom.validationMessage.textContent = '';
+        dom.validationMessage.classList.add('hidden');
+        return;
+      }
+      dom.validationMessage.textContent = message;
+      dom.validationMessage.classList.remove('hidden');
+    }
+
+    // -------------------------------------------------------------------
+    // スコア計算と診断結果算出関数
+    // -------------------------------------------------------------------
+
+    /**
+     * 回答内容から特性ポイント・総合スコア・相性スコア・長所リストを算出する関数
+     * @param {Object} inputs 検証済み入力値
+     * @returns {Object} 診断結果オブジェクト
+     */
+    function calculateDiagnosisResult(inputs) {
+      const traitScores = {
+        planning: 0,
+        action: 0,
+        empathy: 0
+      };
+
+      const q1Item = Q1_CHOICES.find(c => c.value === inputs.q1Value);
+      const q2Item = Q2_CHOICES.find(c => c.value === inputs.q2Value);
+
+      if (q1Item) {
+        traitScores[q1Item.traitKey] += q1Item.points;
+      }
+      if (q2Item) {
+        traitScores[q2Item.traitKey] += q2Item.points;
+      }
+
+      // forEach でチェックボックスのボーナスを加算
+      inputs.selectedHabits.forEach(habit => {
+        traitScores[habit.traitKey] += habit.bonus;
+      });
+
+      // if / else if による最多特性の決定
+      let dominantKey = 'planning';
+      if (traitScores.action > traitScores.planning && traitScores.action >= traitScores.empathy) {
+        dominantKey = 'action';
+      } else if (traitScores.empathy > traitScores.planning && traitScores.empathy > traitScores.action) {
+        dominantKey = 'empathy';
+      }
+
+      const profile = TRAIT_PROFILES[dominantKey];
+
+      // 数値計算（合計ポイント・総合スコア・相性スコアの算出）
+      const rawTotal = traitScores.planning + traitScores.action + traitScores.empathy;
+      const maxPossible = 18 + 20 + 40; // Q1・Q2の基準点とQ3のボーナス上限目安
+      const totalScore = Math.min(100, Math.max(65, Math.round((rawTotal / maxPossible) * 100)));
+
+      // 選択した習慣数に応じた相性スコア計算（60〜98%の範囲に収める）
+      const habitBonusRate = Math.min(9, inputs.selectedHabits.length * 2);
+      const compatibilityScore = Math.min(98, profile.compatibilityBase + habitBonusRate);
+
+      // 長所リストの組み立て（基本長所 + 選択した習慣ごとの長所文）
+      const habitStrengths = inputs.selectedHabits.map(habit => habit.strength);
+      const strengthsList = [...profile.baseStrengths, ...habitStrengths].slice(0, 5);
+
+      return {
+        userName: inputs.name,
+        title: profile.title,
+        totalScore,
+        compatibilityScore,
+        strengthsList,
+        advice: profile.advice,
+        traitScores
+      };
+    }
+
+    // -------------------------------------------------------------------
+    // 診断結果カードの動的DOM生成・描画関数
+    // -------------------------------------------------------------------
+
+    /**
+     * 診断結果カードを動的に生成して表示する関数
+     * @param {Object} result 診断結果オブジェクト
+     */
+    function renderDiagnosisCard(result) {
+      dom.resultContainer.innerHTML = '';
+
+      const card = document.createElement('article');
+      card.className = 'surface-card p-5 sm:p-6 space-y-5 border-t-4 border-t-indigo-600';
+
+      // ヘッダー部（対象者名と称号）
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'space-y-1';
+
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = 'inline-block text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700';
+      badgeSpan.textContent = `${result.userName} さんのいいところ診断`;
+
+      const titleH3 = document.createElement('h3');
+      titleH3.className = 'text-lg sm:text-xl font-extrabold text-slate-900 pt-1 leading-snug';
+      titleH3.textContent = result.title;
+
+      headerDiv.appendChild(badgeSpan);
+      headerDiv.appendChild(titleH3);
+
+      // 数値計算結果（魅力スコア・周囲との相性スコア）
+      const scoreGrid = document.createElement('div');
+      scoreGrid.className = 'grid grid-cols-2 gap-3';
+
+      const mainScoreBox = document.createElement('div');
+      mainScoreBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5';
+      mainScoreBox.innerHTML = `
+        <p class="text-xs font-semibold text-slate-500">いいところスコア</p>
+        <p class="text-2xl font-extrabold text-indigo-600 mt-0.5">${result.totalScore} <span class="text-xs font-bold text-slate-500">/ 100点</span></p>
+      `;
+
+      const compatScoreBox = document.createElement('div');
+      compatScoreBox.className = 'rounded-xl bg-slate-50 border border-slate-200 p-3.5';
+      compatScoreBox.innerHTML = `
+        <p class="text-xs font-semibold text-slate-500">周囲との相性スコア</p>
+        <p class="text-2xl font-extrabold text-sky-600 mt-0.5">${result.compatibilityScore}<span class="text-xs font-bold text-slate-500">%</span></p>
+      `;
+
+      scoreGrid.appendChild(mainScoreBox);
+      scoreGrid.appendChild(compatScoreBox);
+
+      // 長所リストをループで <li> 生成
+      const strengthsSection = document.createElement('div');
+      strengthsSection.className = 'space-y-2';
+
+      const strengthsHeading = document.createElement('h4');
+      strengthsHeading.className = 'text-sm font-bold text-slate-800';
+      strengthsHeading.textContent = '光っている長所リスト';
+
+      const strengthsUl = document.createElement('ul');
+      strengthsUl.className = 'space-y-1.5 text-xs sm:text-sm text-slate-700';
+
+      result.strengthsList.forEach(itemText => {
+        const li = document.createElement('li');
+        li.className = 'flex items-start gap-2 rounded-lg bg-indigo-50/60 px-3 py-2';
+
+        const bullet = document.createElement('span');
+        bullet.className = 'font-bold text-indigo-600 flex-shrink-0';
+        bullet.textContent = '✓';
+
+        const text = document.createElement('span');
+        text.textContent = itemText;
+
+        li.appendChild(bullet);
+        li.appendChild(text);
+        strengthsUl.appendChild(li);
+      });
+
+      strengthsSection.appendChild(strengthsHeading);
+      strengthsSection.appendChild(strengthsUl);
+
+      // 一言アドバイス欄
+      const adviceBox = document.createElement('div');
+      adviceBox.className = 'rounded-xl bg-amber-50 border border-amber-200/80 p-3.5 space-y-1';
+      adviceBox.innerHTML = `
+        <h4 class="text-xs font-bold text-amber-900">一言アドバイス</h4>
+        <p class="text-xs sm:text-sm text-amber-950/90 leading-relaxed">${result.advice}</p>
+      `;
+
+      card.appendChild(headerDiv);
+      card.appendChild(scoreGrid);
+      card.appendChild(strengthsSection);
+      card.appendChild(adviceBox);
+
+      dom.resultContainer.appendChild(card);
+    }
+
+    // -------------------------------------------------------------------
+    // ツイート機能（テキスト整形・文字数表示・X投稿リンク・コピー）
+    // -------------------------------------------------------------------
+
+    /**
+     * 診断結果からX投稿用の整形テキストを作成する関数
+     * @param {Object|null} result 診断結果（未診断時はnull）
+     * @returns {string} 整形済みテキスト
+     */
+    function formatTweetContent(result) {
+      if (!result) {
+        return 'いいところ診断Webアプリを作成しました！自分の長所や相性スコアをチェックできます。\n#いいところ診断 #ポートフォリオ';
+      }
+      return `${result.userName}さんのいいところ診断結果は「${result.title}」（スコア ${result.totalScore}点／相性 ${result.compatibilityScore}%）でした！\n#いいところ診断 #ポートフォリオ`;
+    }
+
+    /**
+     * テキストエリア・文字数・X投稿リンク（intent/tweet）を同期する関数
+     * @param {string} text 投稿テキスト
+     */
+    function updateTweetControls(text) {
+      dom.tweetText.value = text;
+      dom.tweetLengthLabel.textContent = `${text.length}文字`;
+      const encoded = encodeURIComponent(text);
+      dom.tweetPostLink.href = `https://twitter.com/intent/tweet?text=${encoded}`;
+    }
+
+    /**
+     * クリップボードへテキストをコピーし、フィードバックを表示する関数
+     * @param {string} text コピー対象文字列
+     */
+    function copyTweetText(text) {
+      if (!text) return;
+
+      const onSuccess = () => {
+        dom.copyFeedback.textContent = 'コピーしました！';
+        setTimeout(() => {
+          dom.copyFeedback.textContent = '';
+        }, 2500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(onSuccess).catch(() => {
+          dom.tweetText.select();
+          document.execCommand('copy');
+          onSuccess();
+        });
+      } else {
+        dom.tweetText.select();
+        document.execCommand('copy');
+        onSuccess();
+      }
+    }
+
+    // -------------------------------------------------------------------
+    // イベント登録と初期化処理
+    // -------------------------------------------------------------------
+
+    // 診断フォーム送信イベント
+    dom.form.addEventListener('submit', event => {
+      event.preventDefault();
+      const inputs = collectFormInputs();
+      const validation = validateDiagnosisInputs(inputs);
+
+      // if / else による結果分岐
+      if (!validation.valid) {
+        setValidationMessage(validation.message);
+        return;
+      }
+
+      setValidationMessage('');
+      const diagnosisResult = calculateDiagnosisResult(inputs);
+      renderDiagnosisCard(diagnosisResult);
+      const tweetContent = formatTweetContent(diagnosisResult);
+      updateTweetControls(tweetContent);
+    });
+
+    // 「入力例を入れる」ボタン押下時の処理
+    dom.fillSampleBtn.addEventListener('click', () => {
+      dom.userName.value = 'はなこ';
+      const firstQ1 = dom.form.querySelector('input[name="q1"][value="plan"]');
+      const firstQ2 = dom.form.querySelector('input[name="q2"][value="organize"]');
+      const habitMemo = document.getElementById('habit-memo');
+      const habitCurious = document.getElementById('habit-curious');
+
+      if (firstQ1) firstQ1.checked = true;
+      if (firstQ2) firstQ2.checked = true;
+      if (habitMemo) habitMemo.checked = true;
+      if (habitCurious) habitCurious.checked = true;
+
+      setValidationMessage('');
+    });
+
+    // ユーザーが投稿テキストを手動編集した際も文字数とX投稿リンクを更新
+    dom.tweetText.addEventListener('input', () => {
+      updateTweetControls(dom.tweetText.value);
+    });
+
+    // クリップボードコピーボタン
+    dom.copyTweetBtn.addEventListener('click', () => {
+      copyTweetText(dom.tweetText.value);
+    });
+
+    // ページ初期表示時のセットアップ
+    function initApp() {
+      renderRadioChoices(dom.q1Container, 'q1', Q1_CHOICES);
+      renderRadioChoices(dom.q2Container, 'q2', Q2_CHOICES);
+      renderCheckboxChoices(dom.q3Container, Q3_HABITS);
+      updateTweetControls(formatTweetContent(null));
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
